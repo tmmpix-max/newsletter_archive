@@ -1,0 +1,135 @@
+"""Build the public photography archive from the newsletter export."""
+
+import argparse
+from collections import defaultdict
+from datetime import datetime
+from html import escape
+import json
+from pathlib import Path
+import re
+from urllib.parse import urlsplit
+from zipfile import ZipFile
+from zoneinfo import ZoneInfo
+
+
+def page(title, content, root=""):
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)} | Tom Mueller Photography</title>
+<link rel="stylesheet" href="{root}archive.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="https://www.tommuellerphoto.com/">Tom Mueller Photography</a>
+  <nav aria-label="Main"><a href="{root}index.html">Newsletter Archive</a></nav>
+</header>
+<main>{content}</main>
+</body>
+</html>
+"""
+
+
+def safe_url(value):
+    parsed = urlsplit(value)
+    return escape(value) if parsed.scheme == "https" and parsed.hostname else ""
+
+
+def photo_markup(photo, loading):
+    url = safe_url(photo["url"]) if photo else ""
+    if not url:
+        return '<span class="photo-placeholder">Photograph unavailable</span>'
+    return f'<img src="{url}" alt="" loading="{loading}" decoding="async">'
+
+
+def date_markup(date):
+    return f'<time datetime="{date.date()}">{date:%B} {date.day}, {date.year}</time>'
+
+
+def issue_card(issue, date, loading):
+    subject = escape(issue["subject"])
+    photo = next((p for p in issue["photos"] if safe_url(p["url"])), None)
+    return f"""<article class="issue-card">
+<a href="issues/{issue["id"]}.html">
+  <div class="thumbnail">{photo_markup(photo, loading)}</div>
+  <h2>{subject}</h2>
+  {date_markup(date)}
+</a>
+</article>"""
+
+
+def issue_page(issue, date):
+    subject = escape(issue["subject"])
+    figures = []
+    for index, photo in enumerate(issue["photos"]):
+        caption = "".join(f"<p>{escape(text)}</p>" for text in photo["description"])
+        figures.append(
+            f'<figure>{photo_markup(photo, "eager" if index == 0 else "lazy")}'
+            f"<figcaption>{caption}</figcaption></figure>"
+        )
+    original = safe_url(issue["url"])
+    original_link = f'<p><a href="{original}">Read the original newsletter</a></p>' if original else ""
+    body = (
+        f'<a class="back" href="../{date.year}.html">← {date.year} archive</a>'
+        f'<h1>{subject}</h1>{date_markup(date)}{original_link}{"".join(figures)}'
+    )
+    return page(issue["subject"], body, root="../")
+
+
+def gallery(title, issues, years, selected=None):
+    links = ['<a href="index.html">Latest</a>']
+    for year in years:
+        current = ' aria-current="page"' if year == selected else ""
+        links.append(f'<a href="{year}.html"{current}>{year}</a>')
+    cards = "".join(
+        issue_card(issue, date, "eager" if index < 3 else "lazy")
+        for index, (issue, date) in enumerate(issues)
+    )
+    return page(title, (
+        f'<h1>{escape(title)}</h1>'
+        f'<nav class="years" aria-label="Browse by year">{"".join(links)}</nav>'
+        f'<div class="gallery">{cards}</div>'
+    ))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("destination", type=Path)
+    args = parser.parse_args()
+    with ZipFile(args.archive) as archive:
+        issues = json.loads(archive.read("archive.json"))
+    eastern = ZoneInfo("America/New_York")
+    entries = [
+        (issue, datetime.fromisoformat(issue["send_time"]).astimezone(eastern))
+        for issue in issues
+    ]
+    entries.sort(key=lambda item: item[1], reverse=True)
+    ids = [issue["id"] for issue, _ in entries]
+    if not ids or len(ids) != len(set(ids)) or any(not re.fullmatch(r"[a-zA-Z0-9]+", i) for i in ids):
+        raise ValueError("Expected a nonempty archive with unique, alphanumeric issue IDs")
+    destination = args.destination
+    (destination / "issues").mkdir(parents=True, exist_ok=True)
+    years = defaultdict(list)
+    for issue, date in entries:
+        years[date.year].append((issue, date))
+        (destination / "issues" / f'{issue["id"]}.html').write_text(
+            issue_page(issue, date), encoding="utf-8"
+        )
+    (destination / "index.html").write_text(
+        gallery("Photography Newsletter Archive", entries[:12], years), encoding="utf-8"
+    )
+    for year, year_entries in years.items():
+        (destination / f"{year}.html").write_text(
+            gallery(f"Newsletter Archive · {year}", year_entries, years, year),
+            encoding="utf-8",
+        )
+    stylesheet = Path(__file__).resolve().parents[1] / "site" / "archive.css"
+    (destination / "archive.css").write_bytes(stylesheet.read_bytes())
+    print(f"Built {len(entries)} issues across {len(years)} years")
+
+
+if __name__ == "__main__":
+    main()
