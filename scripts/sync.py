@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 
 
 def get(path):
-    prefix = os.environ["MAILCHIMP_SERVER_PREFIX"]
+    prefix = os.getenv("MAILCHIMP_SERVER_PREFIX") or os.environ["MAILCHIMP_API_KEY"].rsplit("-", 1)[-1]
     if not re.fullmatch(r"us[0-9]+", prefix):
         raise ValueError("Unexpected Mailchimp region")
     auth = base64.b64encode(("user:" + os.environ["MAILCHIMP_API_KEY"]).encode()).decode()
@@ -83,7 +83,7 @@ def main():
         if re.search(r"test|resend|re-sent", title, re.I):
             continue
         issue = extract(c, get(f"campaigns/{c['id']}/content")["html"])
-        if not issue["photos"] or not issue["url"].startswith("https://") or not issue["intro"]:
+        if not issue["subject"].strip() or not issue["photos"] or not issue["url"].startswith("https://") or not issue["intro"]:
             raise ValueError(f"Check template for {c['id']}")
         issues[c["id"]] = issue
     ordered = sorted(issues.values(), key=lambda i: i["send_time"], reverse=True)
