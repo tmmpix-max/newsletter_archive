@@ -17,15 +17,22 @@ def page(title, content, root=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)} | Tom Mueller Photography</title>
-<link rel="stylesheet" href="{root}archive.css?v=2">
+<title>{escape(title)} | Thomas Mueller Photography</title>
+<link rel="stylesheet" href="{root}archive.css?v=3">
 </head>
 <body id="top">
 <header class="site-header">
-  <a class="brand" href="https://www.tommuellerphoto.com/">Tom Mueller <span>Photography</span></a>
-  <nav aria-label="Main"><a href="{root}index.html">Latest issue</a> <a href="{root}archive.html">Past issues</a></nav>
+  <a class="brand" href="https://www.tommuellerphoto.com/">
+    <span>Thomas<br>Mueller<br>Photography</span>
+    <img alt="" src="https://mcusercontent.com/168bc742adb7b62908b6793d5/images/360e1bb1-0ab0-cbf1-f705-80c49317bf29.jpg">
+  </a>
+  <nav aria-label="Main">
+    <a href="https://www.tommuellerphoto.com/">Home</a>
+    <a href="{root}index.html">Latest issue</a>
+    <a href="{root}archive.html">Past issues</a>
+  </nav>
 </header>
-<main>{content}<footer><a href="#top">Back to top ↑</a></footer></main>
+<main><div class="masthead">Thomas Mueller – Portrait and Fine Art Photography</div>{content}<footer><a href="#top">Back to top ↑</a></footer></main>
 </body>
 </html>
 """
