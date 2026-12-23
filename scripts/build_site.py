@@ -14,7 +14,8 @@ from zoneinfo import ZoneInfo
 
 SITE = Path(__file__).resolve().parents[1] / "site"
 LOGO = "images/LogoEyeForWebsite.jpg"
-ASSETS = {name: (SITE / name).read_bytes() for name in ("archive.css", LOGO)}
+PORTRAIT = "images/TomMuellerRaleighMag-Edit.jpg"
+ASSETS = {name: (SITE / name).read_bytes() for name in ("archive.css", "contact.js", LOGO, PORTRAIT)}
 VERSIONS = {name: sha256(data).hexdigest()[:16] for name, data in ASSETS.items()}
 
 
@@ -38,7 +39,7 @@ def page(title, content, root=""):
     <a href="https://www.tommuellerphoto.com/Portfolios">Portfolios</a>
     <a href="{root}index.html">Newsletter Archive</a>
     <a href="https://www.tommuellerphoto.com/search">Search</a>
-    <a href="mailto:tom@tommuellerphoto.com">Contact Me</a>
+    <a href="mailto:tom@tommuellerphoto.com" id="contact-link">Contact Me</a>
     <a href="https://www.tommuellerphoto.com/AboutMe/About-Me">About Me</a>
   </nav>
 </header>
@@ -48,6 +49,26 @@ def page(title, content, root=""):
   <a href="{root}archive.html">Past issues</a>
 </nav>
 {content}<footer><a href="#top">Back to top ↑</a></footer></main>
+<dialog id="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">Contact Thomas Mueller</h2>
+  <form method="dialog">
+    <div class="contact-body">
+      <img src="{root}{PORTRAIT}?v={VERSIONS[PORTRAIT]}" alt="Thomas Mueller in the studio" loading="lazy">
+      <div class="contact-fields">
+        To: Thomas Mueller
+        <label>Your Email Address<input name="email" type="email" autocomplete="email" required autofocus></label>
+        <label>Subject<input name="subject" maxlength="150" required></label>
+        <label>Message<textarea name="message" rows="6" required></textarea></label>
+        <small role="status">Your email app will open a draft for you to review and send.</small>
+      </div>
+    </div>
+    <div class="contact-actions">
+      <button type="button">Cancel</button>
+      <button type="submit">Open email app</button>
+    </div>
+  </form>
+</dialog>
+<script src="{root}contact.js?v={VERSIONS['contact.js']}"></script>
 </body>
 </html>
 """
