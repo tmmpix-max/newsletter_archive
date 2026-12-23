@@ -18,12 +18,12 @@ def page(title, content, root=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} | Tom Mueller Photography</title>
-<link rel="stylesheet" href="{root}archive.css">
+<link rel="stylesheet" href="{root}archive.css?v=2">
 </head>
 <body id="top">
 <header class="site-header">
-  <a class="brand" href="https://www.tommuellerphoto.com/">Tom Mueller Photography</a>
-  <nav aria-label="Main"><a href="{root}index.html">Latest issue</a> · <a href="{root}archive.html">Past issues</a></nav>
+  <a class="brand" href="https://www.tommuellerphoto.com/">Tom Mueller <span>Photography</span></a>
+  <nav aria-label="Main"><a href="{root}index.html">Latest issue</a> <a href="{root}archive.html">Past issues</a></nav>
 </header>
 <main>{content}<footer><a href="#top">Back to top ↑</a></footer></main>
 </body>
@@ -59,7 +59,7 @@ def issue_card(issue, date, loading):
 </article>"""
 
 
-def issue_page(issue, date, root="../"):
+def issue_page(issue, date, root="../", recent=()):
     intro = "".join(f"<p>{escape(line)}</p>" for line in issue["intro"])
     subject = escape(issue["subject"])
     figures = []
@@ -71,16 +71,27 @@ def issue_page(issue, date, root="../"):
         )
     original = safe_url(issue["url"])
     original_link = f'<p><a href="{original}">Read the original newsletter</a></p>' if original else ""
+    lead = figures.pop(0) if figures else ""
     body = (
-        f'<article class="letter">{date_markup(date)}<h1>{subject}</h1>'
-        f'{intro}{"".join(figures)}{original_link}'
-        f'<a href="{root}{date.year}.html">Browse {date.year} issues</a></article>'
+        f'<article class="letter"><div class="opening"><div class="intro">'
+        f'<div class="label">Newsletter &nbsp; / &nbsp; {date_markup(date)}</div>'
+        f'<h1>{subject}</h1>{intro}</div>{lead}</div>'
+        f'{"".join(figures)}<div class="links">{original_link}'
+        f'<a href="{root}{date.year}.html">Browse {date.year} issues →</a></div></article>'
     )
+    if recent:
+        cards = "".join(issue_card(item, sent, "lazy") for item, sent in recent)
+        body += (
+            '<section><div class="section-title"><h2>Recent issues</h2>'
+            '<a href="archive.html">View all issues →</a></div>'
+            f'<div class="gallery">{cards}</div></section>'
+        )
     return page(issue["subject"], body, root=root)
 
 
 def gallery(title, issues, years, selected=None):
-    links = ['<a href="index.html">Latest</a>']
+    current = ' aria-current="page"' if selected is None else ""
+    links = [f'<a href="archive.html"{current}>All years</a>']
     for year in years:
         current = ' aria-current="page"' if year == selected else ""
         links.append(f'<a href="{year}.html"{current}>{year}</a>')
@@ -123,7 +134,7 @@ def main():
             issue_page(issue, date), encoding="utf-8"
         )
     (destination / "index.html").write_text(
-        issue_page(*entries[0], root=""), encoding="utf-8"
+        issue_page(*entries[0], root="", recent=entries[1:4]), encoding="utf-8"
     )
     (destination / "archive.html").write_text(
         gallery("Past issues", entries, years), encoding="utf-8"
