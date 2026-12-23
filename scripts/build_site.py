@@ -24,7 +24,7 @@ def page(title, content, root=""):
 <header class="site-header">
   <a class="brand" href="https://www.tommuellerphoto.com/">
     <span>Thomas<br>Mueller<br>Photography</span>
-    <img alt="" src="https://mcusercontent.com/168bc742adb7b62908b6793d5/images/360e1bb1-0ab0-cbf1-f705-80c49317bf29.jpg">
+    <img alt="" src="{root}images/LogoEyeForWebsite.jpg">
   </a>
   <nav aria-label="Main">
     <a href="https://www.tommuellerphoto.com/">Home</a>
@@ -153,6 +153,9 @@ def main():
         )
     stylesheet = Path(__file__).resolve().parents[1] / "site" / "archive.css"
     (destination / "archive.css").write_bytes(stylesheet.read_bytes())
+    logo = Path("images/LogoEyeForWebsite.jpg")
+    (destination / logo.parent).mkdir(exist_ok=True)
+    (destination / logo).write_bytes((stylesheet.parent / logo).read_bytes())
     print(f"Built {len(entries)} issues across {len(years)} years")
 
 
