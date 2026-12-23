@@ -14,3 +14,7 @@ Edit the shared template and site/archive.css for future design changes.
 The build versions the stylesheet and logo by file content and checks navigation,
 issue introductions, recent links and the back-to-top link before publishing.
 Update the layout checks alongside intentional changes to these features.
+
+The importer accepts sent regular campaigns titled New Sunday email or General Newsletter with optional numbered Mailchimp copy suffixes. Other names are skipped. Changes to the account, image hosts or template may require an update to scripts/validation.py and scripts/sync.py. Invalid imports stop before a push. Run python3 -m unittest discover -s scripts with Beautiful Soup installed to test.
+
+Pages uses a Content Security Policy and no-referrer policy in HTML. Custom HTTP response headers require a hosting layer that supports them. Review the pinned GitHub Actions release commits when updating dependencies.

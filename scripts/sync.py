@@ -4,9 +4,16 @@ import json
 import os
 from pathlib import Path
 import re
-from urllib.request import Request, urlopen
+from urllib.request import Request, HTTPRedirectHandler, build_opener
 
 from bs4 import BeautifulSoup
+
+from validation import allowed_url, validate_issue
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        raise ValueError("Unexpected Mailchimp redirect")
 
 
 def get(path):
@@ -16,7 +23,7 @@ def get(path):
     auth = base64.b64encode(("user:" + os.environ["MAILCHIMP_API_KEY"]).encode()).decode()
     request = Request(f"https://{prefix}.api.mailchimp.com/3.0/{path}",
                       headers={"Authorization": "Basic " + auth})
-    with urlopen(request, timeout=45) as response:
+    with build_opener(NoRedirect).open(request, timeout=45) as response:
         return json.load(response)
 
 
@@ -27,10 +34,10 @@ def extract(campaign, html):
     for node in soup.select(".mceText, .mcnTextContent, img"):
         if node.name == "img":
             src = node.get("src", "")
-            if not re.match(r"https://(?:dim.mcusercontent|mcusercontent|gallery.mailchimp)\.com/", src):
-                continue
             if float(node.get("width", "0").rstrip("%")) < 200:
                 continue
+            if not allowed_url(src, photo=True):
+                raise ValueError("Unexpected newsletter image source")
             paragraphs = []
             photos.append(dict(url=src, description=paragraphs))
             continue
@@ -62,7 +69,7 @@ def campaigns():
     offset = 0
     while True:
         result = get(f"campaigns?status=sent&count=500&offset={offset}&sort_field=send_time&sort_dir=DESC"
-                     "&fields=total_items,campaigns.id,campaigns.settings.title,campaigns.settings.subject_line,"
+                     "&fields=total_items,campaigns.id,campaigns.status,campaigns.type,campaigns.settings.title,campaigns.settings.subject_line,"
                      "campaigns.send_time,campaigns.long_archive_url")
         batch = result["campaigns"]
         yield from batch
@@ -78,13 +85,14 @@ def main():
     issues = {i["id"]: i for i in json.loads(path.read_text())}
     for c in campaigns():
         title = c["settings"]["title"]
-        if c["id"] in issues or not title.startswith(("New Sunday email", "General Newsletter")):
+        if c["id"] in issues or c["status"] != "sent" or c["type"] != "regular":
             continue
-        if re.search(r"test|resend|re-sent", title, re.I):
+        if not re.fullmatch(r"(New Sunday email|General Newsletter)( \(copy [0-9]+\))*", title.strip()):
             continue
+        if not re.fullmatch(r"[a-zA-Z0-9]{1,64}", c["id"]):
+            raise ValueError("Invalid campaign identifier")
         issue = extract(c, get(f"campaigns/{c['id']}/content")["html"])
-        if not issue["subject"].strip() or not issue["photos"] or not issue["url"].startswith("https://") or not issue["intro"]:
-            raise ValueError(f"Check template for {c['id']}")
+        validate_issue(issue, new=True)
         issues[c["id"]] = issue
     ordered = sorted(issues.values(), key=lambda i: i["send_time"], reverse=True)
     path.write_text(json.dumps(ordered, ensure_ascii=False, indent=2) + "\n")

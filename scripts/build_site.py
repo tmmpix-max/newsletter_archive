@@ -11,6 +11,8 @@ import re
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from validation import IMAGE_HOSTS, validate_issue
+
 
 SITE = Path(__file__).resolve().parents[1] / "site"
 LOGO = "images/LogoEyeForWebsite.jpg"
@@ -19,11 +21,16 @@ ASSETS = {name: (SITE / name).read_bytes() for name in ("archive.css", "contact.
 VERSIONS = {name: sha256(data).hexdigest()[:16] for name, data in ASSETS.items()}
 
 
+IMAGE_SOURCES = " ".join("https://" + host for host in IMAGE_HOSTS)
+
+
 def page(title, content, root=""):
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' {IMAGE_SOURCES}">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} | Thomas Mueller Photography</title>
 <link rel="stylesheet" href="{root}archive.css?v={VERSIONS['archive.css']}">
@@ -194,6 +201,8 @@ def main():
     if source.suffix == ".zip":
         source = source.with_name("issues.json")
     issues = json.loads(source.read_text(encoding="utf-8"))
+    for issue in issues:
+        validate_issue(issue)
     eastern = ZoneInfo("America/New_York")
     entries = [
         (issue, datetime.fromisoformat(issue["send_time"]).astimezone(eastern))
