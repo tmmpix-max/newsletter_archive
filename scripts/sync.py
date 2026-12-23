@@ -1,0 +1,92 @@
+"""Refresh public newsletter content from sent Mailchimp campaigns."""
+import base64
+import json
+import os
+from pathlib import Path
+import re
+from urllib.request import Request, urlopen
+
+from bs4 import BeautifulSoup
+
+
+def get(path):
+    prefix = os.environ["MAILCHIMP_SERVER_PREFIX"]
+    if not re.fullmatch(r"us[0-9]+", prefix):
+        raise ValueError("Unexpected Mailchimp region")
+    auth = base64.b64encode(("user:" + os.environ["MAILCHIMP_API_KEY"]).encode()).decode()
+    request = Request(f"https://{prefix}.api.mailchimp.com/3.0/{path}",
+                      headers={"Authorization": "Basic " + auth})
+    with urlopen(request, timeout=45) as response:
+        return json.load(response)
+
+
+def extract(campaign, html):
+    soup = BeautifulSoup(html, "html.parser")
+    intro, photos = [], []
+    paragraphs = intro
+    for node in soup.select(".mceText, .mcnTextContent, img"):
+        if node.name == "img":
+            src = node.get("src", "")
+            if not re.match(r"https://(?:dim.mcusercontent|mcusercontent|gallery.mailchimp)\.com/", src):
+                continue
+            if float(node.get("width", "0").rstrip("%")) < 200:
+                continue
+            paragraphs = []
+            photos.append(dict(url=src, description=paragraphs))
+            continue
+        if node.get_text(strip=True).lower().startswith("copyright"):
+            continue
+        for br in node.select("br"):
+            br.replace_with("\n")
+        for p in node.select("p,h1,h2,h3,li"):
+            p.insert_after("\n")
+        for line in node.get_text().splitlines():
+            line = " ".join(line.split())
+            if not line or re.match(r"view this email|copyright|I would love to hear|unsubscribe", line, re.I):
+                continue
+            if "*|" in line or "@" in line:
+                continue
+            if line in {"Thomas Mueller Photography", "and Digital Art", "A Newsletter",
+                        "The Photography and Digital Art of", "Tom Mueller",
+                        "Portrait and Fine Art Photography - Digital Art",
+                        "The Photography of Tom Mueller", "Portrait and Fine Art Photography",
+                        "an Art Update Newsletter", "THIS WEEK'S IMAGE", "THIS WEEK'S IMAGES"}:
+                continue
+            paragraphs.append(line)
+    return dict(id=campaign["id"], subject=campaign["settings"]["subject_line"],
+                send_time=campaign["send_time"], url=campaign["long_archive_url"],
+                intro=intro, photos=photos)
+
+
+def campaigns():
+    offset = 0
+    while True:
+        result = get(f"campaigns?status=sent&count=500&offset={offset}&sort_field=send_time&sort_dir=DESC")
+        batch = result["campaigns"]
+        yield from batch
+        offset += len(batch)
+        if offset >= result["total_items"]:
+            return
+        if not batch:
+            raise ValueError("Incomplete campaign listing")
+
+
+def main():
+    path = Path("issues.json")
+    issues = {i["id"]: i for i in json.loads(path.read_text())}
+    for c in campaigns():
+        title = c["settings"]["title"]
+        if c["id"] in issues or not title.startswith(("New Sunday email", "General Newsletter")):
+            continue
+        if re.search(r"test|resend|re-sent", title, re.I):
+            continue
+        issue = extract(c, get(f"campaigns/{c['id']}/content")["html"])
+        if not issue["photos"] or not issue["url"].startswith("https://") or not issue["intro"]:
+            raise ValueError(f"Check template for {c['id']}")
+        issues[c["id"]] = issue
+    ordered = sorted(issues.values(), key=lambda i: i["send_time"], reverse=True)
+    path.write_text(json.dumps(ordered, ensure_ascii=False, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

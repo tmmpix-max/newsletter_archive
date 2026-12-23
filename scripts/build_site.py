@@ -8,7 +8,6 @@ import json
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
-from zipfile import ZipFile
 from zoneinfo import ZoneInfo
 
 
@@ -21,12 +20,12 @@ def page(title, content, root=""):
 <title>{escape(title)} | Tom Mueller Photography</title>
 <link rel="stylesheet" href="{root}archive.css">
 </head>
-<body>
+<body id="top">
 <header class="site-header">
   <a class="brand" href="https://www.tommuellerphoto.com/">Tom Mueller Photography</a>
-  <nav aria-label="Main"><a href="{root}index.html">Newsletter Archive</a></nav>
+  <nav aria-label="Main"><a href="{root}index.html">Latest issue</a> · <a href="{root}archive.html">Past issues</a></nav>
 </header>
-<main>{content}</main>
+<main>{content}<footer><a href="#top">Back to top ↑</a></footer></main>
 </body>
 </html>
 """
@@ -60,7 +59,8 @@ def issue_card(issue, date, loading):
 </article>"""
 
 
-def issue_page(issue, date):
+def issue_page(issue, date, root="../"):
+    intro = "".join(f"<p>{escape(line)}</p>" for line in issue["intro"])
     subject = escape(issue["subject"])
     figures = []
     for index, photo in enumerate(issue["photos"]):
@@ -72,10 +72,11 @@ def issue_page(issue, date):
     original = safe_url(issue["url"])
     original_link = f'<p><a href="{original}">Read the original newsletter</a></p>' if original else ""
     body = (
-        f'<a class="back" href="../{date.year}.html">← {date.year} archive</a>'
-        f'<h1>{subject}</h1>{date_markup(date)}{original_link}{"".join(figures)}'
+        f'<article class="letter">{date_markup(date)}<h1>{subject}</h1>'
+        f'{intro}{"".join(figures)}{original_link}'
+        f'<a href="{root}{date.year}.html">Browse {date.year} issues</a></article>'
     )
-    return page(issue["subject"], body, root="../")
+    return page(issue["subject"], body, root=root)
 
 
 def gallery(title, issues, years, selected=None):
@@ -99,8 +100,7 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
-    with ZipFile(args.archive) as archive:
-        issues = json.loads(archive.read("archive.json"))
+    issues = json.loads(Path("issues.json").read_text(encoding="utf-8"))
     eastern = ZoneInfo("America/New_York")
     entries = [
         (issue, datetime.fromisoformat(issue["send_time"]).astimezone(eastern))
@@ -119,7 +119,10 @@ def main():
             issue_page(issue, date), encoding="utf-8"
         )
     (destination / "index.html").write_text(
-        gallery("Photography Newsletter Archive", entries[:12], years), encoding="utf-8"
+        issue_page(*entries[0], root=""), encoding="utf-8"
+    )
+    (destination / "archive.html").write_text(
+        gallery("Past issues", entries, years), encoding="utf-8"
     )
     for year, year_entries in years.items():
         (destination / f"{year}.html").write_text(
