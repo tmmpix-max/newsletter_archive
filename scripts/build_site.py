@@ -38,7 +38,13 @@ def page(title, content, root=""):
 <body id="top">
 <header class="site-header">
   <a class="brand" href="https://www.tommuellerphoto.com/">
-    <span>Thomas<br>Mueller<br>Photography</span>
+    <svg class="wordmark" viewBox="0 0 390 178" role="img" aria-label="Thomas Mueller Photography">
+      <g fill="currentColor" text-anchor="middle">
+        <text x="195" y="48" textLength="214" lengthAdjust="spacingAndGlyphs">THOMAS</text>
+        <text x="195" y="107" textLength="241" lengthAdjust="spacingAndGlyphs">MUELLER</text>
+        <text x="195" y="166" textLength="378" lengthAdjust="spacingAndGlyphs">PHOTOGRAPHY</text>
+      </g>
+    </svg>
     <img alt="" src="{root}{LOGO}?v={VERSIONS[LOGO]}">
   </a>
   <nav aria-label="Main">

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500&family=Zilla+Slab:wght@400;600&display=swap');
 
 :root {
   --tan: #d1bda5;
@@ -26,7 +26,9 @@ a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
   text-align: center;
   text-transform: uppercase;
 }
-.brand { display: block; color: white; font: 600 calc(var(--rail) * .115)/1.19 'Zilla Slab', Georgia, serif; }
+.brand { display: block; color: #f8f8f8; }
+.wordmark { display: block; width: 100%; height: auto; }
+.wordmark text { font: 500 50px 'Roboto Slab', Georgia, serif; }
 .brand img { width: 100%; margin-top: .9rem; background: white; }
 .site-header nav { display: grid; margin-top: clamp(2rem, 9vh, 6rem); }
 nav a, footer a, .links a { display: inline-block; padding: .68rem 0; }
@@ -61,7 +63,8 @@ footer { text-align: center; }
 @media (max-width: 49rem) {
   body { display: block; }
   .site-header { position: static; max-height: none; padding: 1rem 0 0; }
-  .brand { display: flex; align-items: center; justify-content: center; gap: 1rem; font-size: 1.1rem; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+  .wordmark { width: min(54vw, 10rem); }
   .brand img { width: 4.7rem; margin: 0; order: -1; }
   .site-header nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 1rem; margin-top: .7rem; font-size: .92rem; border-bottom: 1px solid var(--rule); }
   main { padding-top: 1.25rem; }
