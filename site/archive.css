@@ -123,3 +123,49 @@ body:has(#contact[open]) { overflow: hidden; }
   .contact-body img { float: right; width: 3rem; margin-left: .5rem; }
   .contact-fields input { clear: both; }
 }
+
+.archive-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #373c42;
+  border-bottom: 1px solid #555b63;
+  padding: .65rem 1rem;
+  gap: .65rem;
+  position: relative;
+  z-index: 2;
+}
+.archive-bar > a { color: white; font-size: 1.35rem; line-height: 1.1; }
+#issue-search { width: min(16rem, 52%); }
+#issue-search input {
+  width: 100%;
+  border: 1px solid #68707a;
+  padding: .45rem .7rem;
+  font: inherit;
+  color: white;
+  background: #343940;
+}
+#issue-search input::placeholder { color: var(--tan); opacity: 1; }
+#issue-search input:focus-visible { outline: 2px solid var(--tan); }
+#matches {
+  position: absolute;
+  right: 1rem;
+  top: 100%;
+  width: min(30rem, 100% - 2rem);
+  max-height: 60vh;
+  overflow: auto;
+  background: #30353b;
+  border: 1px solid #626b77;
+  box-shadow: 0 .7rem 1.5rem #0005;
+  overflow-wrap: anywhere;
+}
+#matches [role=status], #matches a { display: block; padding: .6rem 1rem; }
+#matches a { border-top: 1px solid var(--rule); font-size: 1.13rem; }
+#matches small { display: block; color: white; }
+#matches a:hover, #matches a:focus { background: #454c55; outline-offset: -3px; }
+@media (max-width: 30rem) {
+  .archive-bar { padding-inline: .65rem; }
+  .archive-bar > a { font-size: 1rem; }
+  #issue-search input { padding-inline: .35rem; }
+}

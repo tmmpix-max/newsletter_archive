@@ -17,7 +17,7 @@ from validation import IMAGE_HOSTS, validate_issue
 SITE = Path(__file__).resolve().parents[1] / "site"
 LOGO = "images/LogoEyeForWebsite.jpg"
 PORTRAIT = "images/TomMuellerRaleighMag-Edit.jpg"
-ASSETS = {name: (SITE / name).read_bytes() for name in ("archive.css", "contact.js", LOGO, PORTRAIT)}
+ASSETS = {name: (SITE / name).read_bytes() for name in ("archive.css", "contact.js", "search.js", LOGO, PORTRAIT)}
 VERSIONS = {name: sha256(data).hexdigest()[:16] for name, data in ASSETS.items()}
 
 
@@ -36,6 +36,17 @@ def page(title, content, root=""):
 <link rel="stylesheet" href="{root}archive.css?v={VERSIONS['archive.css']}">
 </head>
 <body id="top">
+<div class="archive-bar">
+  <a href="{root}index.html">Newsletter Archive</a>
+  <div role="search" id="issue-search" data-index="{root}search-index.js?v={VERSIONS['search-index.js']}">
+    <input type="search" placeholder="Search newsletters" aria-label="Search newsletters" aria-controls="matches" autocomplete="off">
+    <div id="matches" hidden>
+      <div role="status"></div>
+      <div id="result-links"></div>
+    </div>
+  </div>
+</div>
+<script defer src="{root}search.js?v={VERSIONS['search.js']}"></script>
 <header class="site-header">
   <a class="brand" href="https://www.tommuellerphoto.com/">
     <svg class="wordmark" viewBox="0 0 390 178" role="img" aria-label="Thomas Mueller Photography">
@@ -177,8 +188,8 @@ def check_pages(destination, entries, years):
         for asset, version in VERSIONS.items():
             if f'"{root}{asset}?v={version}"' not in html:
                 raise ValueError(f"{name} missing current {asset}")
-        header = html.partition("</header>")[0]
-        if header.count("<a href=") != 6 or 'class="site-header"' not in header:
+        header = html.partition('<header class="site-header">')[2].partition("</header>")[0]
+        if header.count("<a href=") != 6:
             raise ValueError(f"{name} missing portfolio navigation")
         for link in ("index.html", "archive.html"):
             if f'href="{root}{link}"' not in html.split("</header>")[-1]:
@@ -218,6 +229,15 @@ def main():
     ids = [issue["id"] for issue, _ in entries]
     if not ids or len(ids) != len(set(ids)) or any(not re.fullmatch(r"[a-zA-Z0-9]+", i) for i in ids):
         raise ValueError("Expected a nonempty archive with unique, alphanumeric issue IDs")
+    index = [
+        dict(id=item["id"], title=item["subject"], date=f"{date:%B} {date.day}, {date.year}",
+             text=" ".join(item["intro"] + [line for photo in item["photos"]
+                                              for line in photo["description"]]))
+        for item, date in entries
+    ]
+    data = ("window.newsletterIndex = " + json.dumps(index) + ";").encode()
+    ASSETS["search-index.js"] = data
+    VERSIONS["search-index.js"] = sha256(data).hexdigest()[:16]
     destination = args.destination
     (destination / "issues").mkdir(parents=True, exist_ok=True)
     years = defaultdict(list)
