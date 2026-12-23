@@ -18,7 +18,7 @@ def page(title, content, root=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} | Thomas Mueller Photography</title>
-<link rel="stylesheet" href="{root}archive.css?v=3">
+<link rel="stylesheet" href="{root}archive.css?v=4">
 </head>
 <body id="top">
 <header class="site-header">
@@ -28,11 +28,19 @@ def page(title, content, root=""):
   </a>
   <nav aria-label="Main">
     <a href="https://www.tommuellerphoto.com/">Home</a>
-    <a href="{root}index.html">Latest issue</a>
-    <a href="{root}archive.html">Past issues</a>
+    <a href="https://www.tommuellerphoto.com/Portfolios">Portfolios</a>
+    <a href="{root}index.html">Newsletter Archive</a>
+    <a href="https://www.tommuellerphoto.com/search">Search</a>
+    <a href="mailto:tom@tommuellerphoto.com">Contact Me</a>
+    <a href="https://www.tommuellerphoto.com/AboutMe/About-Me">About Me</a>
   </nav>
 </header>
-<main><div class="masthead">Thomas Mueller – Portrait and Fine Art Photography</div>{content}<footer><a href="#top">Back to top ↑</a></footer></main>
+<main><div class="masthead">Thomas Mueller – Portrait and Fine Art Photography</div>
+<nav class="archive-nav" aria-label="Newsletter issues">
+  <a href="{root}index.html">Latest issue</a>
+  <a href="{root}archive.html">Past issues</a>
+</nav>
+{content}<footer><a href="#top">Back to top ↑</a></footer></main>
 </body>
 </html>
 """
