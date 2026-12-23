@@ -62,11 +62,11 @@ def date_markup(date):
     return f'<time datetime="{date.date()}">{date:%B} {date.day}, {date.year}</time>'
 
 
-def issue_card(issue, date, loading):
+def issue_card(issue, date, loading, root=""):
     subject = escape(issue["subject"])
     photo = next((p for p in issue["photos"] if safe_url(p["url"])), None)
     return f"""<article class="issue-card">
-<a href="issues/{issue["id"]}.html">
+<a href="{root}issues/{issue["id"]}.html">
   <div class="thumbnail">{photo_markup(photo, loading)}</div>
   <h2>{subject}</h2>
   {date_markup(date)}
@@ -94,17 +94,23 @@ def issue_page(issue, date, root="../", recent=()):
         f'{"".join(figures)}<div class="links">{original_link}'
         f'<a href="{root}{date.year}.html">Browse {date.year} issues →</a></div></article>'
     )
-    if recent:
-        cards = "".join(issue_card(item, sent, "lazy") for item, sent in recent)
-        body += (
-            '<section><div class="section-title"><h2>Recent issues</h2>'
-            '<a href="archive.html">View all issues →</a></div>'
-            f'<div class="gallery">{cards}</div></section>'
-        )
+    body += recent_issues(recent, root, issue["id"])
     return page(issue["subject"], body, root=root)
 
 
-def gallery(title, issues, years, selected=None):
+def recent_issues(entries, root="", current_id=None):
+    recent = [(item, date) for item, date in entries[:4] if item["id"] != current_id][:3]
+    if not recent:
+        return ""
+    cards = "".join(issue_card(item, date, "lazy", root) for item, date in recent)
+    return (
+        '<section><div class="section-title"><h2>Recent issues</h2>'
+        f'<a href="{root}archive.html">View all issues →</a></div>'
+        f'<div class="gallery">{cards}</div></section>'
+    )
+
+
+def gallery(title, issues, years, recent, selected=None):
     current = ' aria-current="page"' if selected is None else ""
     links = [f'<a href="archive.html"{current}>All years</a>']
     for year in years:
@@ -118,7 +124,7 @@ def gallery(title, issues, years, selected=None):
         f'<h1>{escape(title)}</h1>'
         f'<nav class="years" aria-label="Browse by year">{"".join(links)}</nav>'
         f'<div class="gallery">{cards}</div>'
-    ))
+    ) + recent_issues(recent))
 
 
 def main():
@@ -146,17 +152,17 @@ def main():
     for issue, date in entries:
         years[date.year].append((issue, date))
         (destination / "issues" / f'{issue["id"]}.html').write_text(
-            issue_page(issue, date), encoding="utf-8"
+            issue_page(issue, date, recent=entries), encoding="utf-8"
         )
     (destination / "index.html").write_text(
-        issue_page(*entries[0], root="", recent=entries[1:4]), encoding="utf-8"
+        issue_page(*entries[0], root="", recent=entries), encoding="utf-8"
     )
     (destination / "archive.html").write_text(
-        gallery("Past issues", entries, years), encoding="utf-8"
+        gallery("Past issues", entries, years, entries), encoding="utf-8"
     )
     for year, year_entries in years.items():
         (destination / f"{year}.html").write_text(
-            gallery(f"Newsletter Archive · {year}", year_entries, years, year),
+            gallery(f"Newsletter Archive · {year}", year_entries, years, entries, year),
             encoding="utf-8",
         )
     stylesheet = Path(__file__).resolve().parents[1] / "site" / "archive.css"
