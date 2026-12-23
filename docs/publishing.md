@@ -8,3 +8,9 @@ Send the replicated Mailchimp newsletter as usual. No merge or manual deployment
 For a late send or recovery, run scripts/publish.sh without arguments from a clean checkout with Mailchimp credentials, git push access and authenticated GitHub CLI. This also dispatches the Pages workflow. Existing campaign IDs are skipped, so retries are safe. Check the deployment in Actions.
 
 The importer recognizes sent New Sunday email and General Newsletter campaigns. It excludes tests and resends. Review scripts/sync.py if campaign naming or templates change. The ZIP is historical. The build reads issues.json.
+
+Both publishing paths rebuild all pages with scripts/build_site.py from main.
+Edit the shared template and site/archive.css for future design changes.
+The build versions the stylesheet and logo by file content and checks navigation,
+issue introductions, recent links and the back-to-top link before publishing.
+Update the layout checks alongside intentional changes to these features.

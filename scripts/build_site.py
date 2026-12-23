@@ -3,12 +3,19 @@
 import argparse
 from collections import defaultdict
 from datetime import datetime
+from hashlib import sha256
 from html import escape
 import json
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
+
+
+SITE = Path(__file__).resolve().parents[1] / "site"
+LOGO = "images/LogoEyeForWebsite.jpg"
+ASSETS = {name: (SITE / name).read_bytes() for name in ("archive.css", LOGO)}
+VERSIONS = {name: sha256(data).hexdigest()[:16] for name, data in ASSETS.items()}
 
 
 def page(title, content, root=""):
@@ -18,13 +25,13 @@ def page(title, content, root=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} | Thomas Mueller Photography</title>
-<link rel="stylesheet" href="{root}archive.css?v=4">
+<link rel="stylesheet" href="{root}archive.css?v={VERSIONS['archive.css']}">
 </head>
 <body id="top">
 <header class="site-header">
   <a class="brand" href="https://www.tommuellerphoto.com/">
     <span>Thomas<br>Mueller<br>Photography</span>
-    <img alt="" src="{root}images/LogoEyeForWebsite.jpg">
+    <img alt="" src="{root}{LOGO}?v={VERSIONS[LOGO]}">
   </a>
   <nav aria-label="Main">
     <a href="https://www.tommuellerphoto.com/">Home</a>
@@ -100,8 +107,6 @@ def issue_page(issue, date, root="../", recent=()):
 
 def recent_issues(entries, root="", current_id=None):
     recent = [(item, date) for item, date in entries[:4] if item["id"] != current_id][:3]
-    if not recent:
-        return ""
     cards = "".join(issue_card(item, date, "lazy", root) for item, date in recent)
     return (
         '<section><div class="section-title"><h2>Recent issues</h2>'
@@ -125,6 +130,37 @@ def gallery(title, issues, years, recent, selected=None):
         f'<nav class="years" aria-label="Browse by year">{"".join(links)}</nav>'
         f'<div class="gallery">{cards}</div>'
     ) + recent_issues(recent))
+
+
+def check_pages(destination, entries, years):
+    """Stop both the weekly import and Pages deployment on a broken layout."""
+    issues = {f"issues/{item['id']}.html": item for item, _ in entries}
+    issues["index.html"] = entries[0][0]
+    galleries = ["archive.html", *(f"{year}.html" for year in years)]
+    for name in [*issues, *galleries]:
+        html = (destination / name).read_text(encoding="utf-8")
+        root = "../" if name.startswith("issues/") else ""
+        for asset, version in VERSIONS.items():
+            if f'"{root}{asset}?v={version}"' not in html:
+                raise ValueError(f"{name} missing current {asset}")
+        header = html.partition("</header>")[0]
+        if header.count("<a href=") != 6 or 'class="site-header"' not in header:
+            raise ValueError(f"{name} missing portfolio navigation")
+        for link in ("index.html", "archive.html"):
+            if f'href="{root}{link}"' not in html.split("</header>")[-1]:
+                raise ValueError(f"{name} missing navigation to {link}")
+        if 'href="#top"' not in html or html.count("<h2>Recent issues</h2>") != 1:
+            raise ValueError(f"{name} missing footer or recent issues")
+        current = issues.get(name)
+        if current:
+            for text in [current["subject"], *current["intro"]]:
+                if escape(text) not in html.split("</article>")[0]:
+                    raise ValueError(f"{name} missing issue text")
+        recent = html.split("<h2>Recent issues</h2>")[1].partition("</section>")[0]
+        expected = [f"{root}issues/{item['id']}.html" for item, _ in entries[:4]
+                    if item is not current][:3]
+        if re.findall(r'<a href="([^"]*issues/[^"]+)"', recent) != expected:
+            raise ValueError(f"{name} has incorrect recent issue links")
 
 
 def main():
@@ -165,11 +201,11 @@ def main():
             gallery(f"Newsletter Archive · {year}", year_entries, years, entries, year),
             encoding="utf-8",
         )
-    stylesheet = Path(__file__).resolve().parents[1] / "site" / "archive.css"
-    (destination / "archive.css").write_bytes(stylesheet.read_bytes())
-    logo = Path("images/LogoEyeForWebsite.jpg")
-    (destination / logo.parent).mkdir(exist_ok=True)
-    (destination / logo).write_bytes((stylesheet.parent / logo).read_bytes())
+    for name, data in ASSETS.items():
+        target = destination / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    check_pages(destination, entries, years)
     print(f"Built {len(entries)} issues across {len(years)} years")
 
 
