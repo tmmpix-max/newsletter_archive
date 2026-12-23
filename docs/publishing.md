@@ -2,8 +2,8 @@
 
 Send the replicated Mailchimp newsletter as usual. No merge or manual deployment is required.
 
-* Sunday 14:15 UTC — the connected Codex task runs scripts/publish.sh --sync-only in a clean checkout of main. It uses MAILCHIMP_API_KEY and optionally MAILCHIMP_SERVER_PREFIX from the cloud environment. It fetches sent originals, builds the site for validation and pushes only changed issues.json directly to main.
-* Sunday 16:15 UTC — publish-newsletter.yml builds the archive and deploys to https://tmmpix-max.github.io/newsletter_archive/. The import step is skipped when GitHub lacks the key. If the repository Actions secret MAILCHIMP_API_KEY is configured, the workflow runs the importer itself. After confirming that step succeeds, disable the Codex schedule.
+* Sunday 4:30 a.m. Eastern (15 minutes after the send) — the connected Codex task runs scripts/publish.sh in a clean checkout of main. It uses MAILCHIMP_API_KEY and optionally MAILCHIMP_SERVER_PREFIX from the cloud environment. It fetches sent originals, builds the site for validation and pushes only changed issues.json directly to main. It then immediately triggers the Pages deployment.
+* Sunday 16:15 UTC backup deployment — publish-newsletter.yml builds the archive and deploys to https://tmmpix-max.github.io/newsletter_archive/. The import step is skipped when GitHub lacks the key. If the repository Actions secret MAILCHIMP_API_KEY is configured, the workflow runs the importer itself. After confirming that step succeeds, disable the Codex schedule.
 
 For a late send or recovery, run scripts/publish.sh without arguments from a clean checkout with Mailchimp credentials, git push access and authenticated GitHub CLI. This also dispatches the Pages workflow. Existing campaign IDs are skipped, so retries are safe. Check the deployment in Actions.
 
