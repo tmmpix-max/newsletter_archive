@@ -1,21 +1,10 @@
-# Publishing the newsletter archive
+# Weekly publishing
 
-The public archive is at https://tmmpix-max.github.io/newsletter_archive/.
-The original ZIP is historical. The Pages build reads the restored issues.json alongside it.
+Send the replicated Mailchimp newsletter as usual. No merge or manual deployment is required.
 
-The Sunday Codex task uses the connected cloud environment with MAILCHIMP_API_KEY
-and MAILCHIMP_SERVER_PREFIX. Keep both outside the repository. To repeat the task
-from a clean checkout of main, install beautifulsoup4==4.15.0 in a temporary Python
-environment, then run these commands from the repository root.
+* Sunday 14:15 UTC — the connected Codex task runs scripts/publish.sh --sync-only in a clean checkout of main. It uses MAILCHIMP_API_KEY and optionally MAILCHIMP_SERVER_PREFIX from the cloud environment. It fetches sent originals, builds the site for validation and pushes only changed issues.json directly to main.
+* Sunday 16:15 UTC — publish-newsletter.yml builds the archive and deploys to https://tmmpix-max.github.io/newsletter_archive/. The import step is skipped when GitHub lacks the key. If the repository Actions secret MAILCHIMP_API_KEY is configured, the workflow runs the importer itself. After confirming that step succeeds, disable the Codex schedule.
 
-    python scripts/sync.py
-    python scripts/build_site.py issues.json /tmp/newsletter-site
-    git diff -- issues.json
+For a late send or recovery, run scripts/publish.sh without arguments from a clean checkout with Mailchimp credentials, git push access and authenticated GitHub CLI. This also dispatches the Pages workflow. Existing campaign IDs are skipped, so retries are safe. Check the deployment in Actions.
 
-Check new introductions, photographs, and captions before committing only issues.json
-directly to main. Run gh workflow run publish-newsletter.yml --ref main and check
-the resulting deployment in Actions. No pull request is needed.
-
-The importer recognizes sent New Sunday email and General Newsletter campaigns.
-It skips resends, tests and previously stored IDs. If Mailchimp changes its
-template or campaign naming, check scripts/sync.py before publishing.
+The importer recognizes sent New Sunday email and General Newsletter campaigns. It excludes tests and resends. Review scripts/sync.py if campaign naming or templates change. The ZIP is historical. The build reads issues.json.
