@@ -100,7 +100,11 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
-    issues = json.loads(Path("issues.json").read_text(encoding="utf-8"))
+    source = args.archive
+    # The original Pages workflow passes the old ZIP beside the restored JSON.
+    if source.suffix == ".zip":
+        source = source.with_name("issues.json")
+    issues = json.loads(source.read_text(encoding="utf-8"))
     eastern = ZoneInfo("America/New_York")
     entries = [
         (issue, datetime.fromisoformat(issue["send_time"]).astimezone(eastern))

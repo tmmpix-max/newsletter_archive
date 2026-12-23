@@ -61,7 +61,9 @@ def extract(campaign, html):
 def campaigns():
     offset = 0
     while True:
-        result = get(f"campaigns?status=sent&count=500&offset={offset}&sort_field=send_time&sort_dir=DESC")
+        result = get(f"campaigns?status=sent&count=500&offset={offset}&sort_field=send_time&sort_dir=DESC"
+                     "&fields=total_items,campaigns.id,campaigns.settings.title,campaigns.settings.subject_line,"
+                     "campaigns.send_time,campaigns.long_archive_url")
         batch = result["campaigns"]
         yield from batch
         offset += len(batch)

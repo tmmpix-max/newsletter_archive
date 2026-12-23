@@ -1,10 +1,21 @@
-# Connect the archive to SmugMug
+# Publishing the newsletter archive
 
-The gallery builds from the original-send snapshot in `photography-newsletter-archive.zip`. It uses public Mailchimp photo URLs and requires no API key to build or browse. Weekly synchronization is a separate step.
+The public archive is at https://tmmpix-max.github.io/newsletter_archive/.
+The original ZIP is historical. The Pages build reads the restored issues.json alongside it.
 
-1. In GitHub, open **Settings → Pages** and select **GitHub Actions** as the source. Pages availability depends on the repository's visibility and plan.
-2. In **Actions → Publish newsletter archive**, select **Run workflow** on `main`. Open the deployment URL listed by the successful run.
-3. Check the latest issue, an older issue, original Mailchimp links, and the layout on desktop and phone. Compare the design with the live portfolio before linking it.
-4. In the SmugMug site editor, edit the main navigation menu and add **Newsletter Archive** with the deployed gallery's HTTPS URL as the external destination. Preview the edit before publishing it. The exact editor controls need confirmation in the Portfolio account.
+The Sunday Codex task uses the connected cloud environment with MAILCHIMP_API_KEY
+and MAILCHIMP_SERVER_PREFIX. Keep both outside the repository. To repeat the task
+from a clean checkout of main, install beautifulsoup4==4.15.0 in a temporary Python
+environment, then run these commands from the repository root.
 
-The expected Pages URL is `https://tmmpix-max.github.io/newsletter_archive/`. Use the actual deployment URL for the menu entry. The gallery header links back to Tom Mueller Photography.
+    python scripts/sync.py
+    python scripts/build_site.py issues.json /tmp/newsletter-site
+    git diff -- issues.json
+
+Check new introductions, photographs, and captions before committing only issues.json
+directly to main. Run gh workflow run publish-newsletter.yml --ref main and check
+the resulting deployment in Actions. No pull request is needed.
+
+The importer recognizes sent New Sunday email and General Newsletter campaigns.
+It skips resends, tests and previously stored IDs. If Mailchimp changes its
+template or campaign naming, check scripts/sync.py before publishing.
