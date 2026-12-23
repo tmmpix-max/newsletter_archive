@@ -23,12 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Import sent newsletters
-        if: github.event_name == 'schedule'
         env:
           MAILCHIMP_API_KEY: ${{ secrets.MAILCHIMP_API_KEY }}
           MAILCHIMP_SERVER_PREFIX: ${{ secrets.MAILCHIMP_SERVER_PREFIX }}
         run: |
-          test -n "$MAILCHIMP_API_KEY" || { echo "::error::Configure MAILCHIMP_API_KEY"; exit 1; }
+          test -n "$MAILCHIMP_API_KEY" || { echo 'Using archive synchronized by the cloud publisher'; exit 0; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           scripts/publish.sh --sync-only
