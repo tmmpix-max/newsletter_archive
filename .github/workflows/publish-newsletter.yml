@@ -2,9 +2,11 @@ name: Publish newsletter archive
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '15 16 * * 0'
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -20,9 +22,19 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Import sent newsletters
+        if: github.event_name == 'schedule'
+        env:
+          MAILCHIMP_API_KEY: ${{ secrets.MAILCHIMP_API_KEY }}
+          MAILCHIMP_SERVER_PREFIX: ${{ secrets.MAILCHIMP_SERVER_PREFIX }}
+        run: |
+          test -n "$MAILCHIMP_API_KEY" || { echo "::error::Configure MAILCHIMP_API_KEY"; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          scripts/publish.sh --sync-only
       - uses: actions/configure-pages@v5
       - name: Build static gallery
-        run: python3 scripts/build_site.py photography-newsletter-archive.zip site-output
+        run: python3 scripts/build_site.py issues.json site-output
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site-output
