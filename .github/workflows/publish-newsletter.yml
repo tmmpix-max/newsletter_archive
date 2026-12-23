@@ -22,12 +22,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check Mailchimp connection
+        id: mail
+        env:
+          KEY: ${{ secrets.MAILCHIMP_API_KEY }}
+        run: |
+          if [ -n "$KEY" ]; then echo "connected=true" >> "$GITHUB_OUTPUT"; fi
       - name: Import sent newsletters
+        if: steps.mail.outputs.connected == 'true'
         env:
           MAILCHIMP_API_KEY: ${{ secrets.MAILCHIMP_API_KEY }}
           MAILCHIMP_SERVER_PREFIX: ${{ secrets.MAILCHIMP_SERVER_PREFIX }}
         run: |
-          test -n "$MAILCHIMP_API_KEY" || { echo 'Using archive synchronized by the cloud publisher'; exit 0; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           scripts/publish.sh --sync-only
