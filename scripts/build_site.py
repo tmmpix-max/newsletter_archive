@@ -24,7 +24,11 @@ VERSIONS = {name: sha256(data).hexdigest()[:16] for name, data in ASSETS.items()
 IMAGE_SOURCES = " ".join("https://" + host for host in IMAGE_HOSTS)
 
 
-def page(title, content, root=""):
+def page(title, content, root="", *, show_issue_nav=True):
+    issue_nav = f"""<nav class="archive-nav" aria-label="Newsletter issues">
+  <a href="{root}index.html">Latest issue</a>
+  <a href="{root}archive.html">Past issues</a>
+</nav>""" if show_issue_nav else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -71,10 +75,7 @@ def page(title, content, root=""):
 </header>
 <script src="{root}menu.js?v={VERSIONS['menu.js']}"></script>
 <main>
-<nav class="archive-nav" aria-label="Newsletter issues">
-  <a href="{root}index.html">Latest issue</a>
-  <a href="{root}archive.html">Past issues</a>
-</nav>
+{issue_nav}
 <div class="masthead">Thomas Mueller – Portrait and Fine Art Photography</div>
 {content}<footer><a href="#top">Back to top ↑</a></footer></main>
 <dialog id="contact" aria-labelledby="contact-title">
@@ -176,7 +177,7 @@ def gallery(title, issues, years, recent, selected=None):
         f'<h1>{escape(title)}</h1>'
         f'<nav class="years" aria-label="Browse by year">{"".join(links)}</nav>'
         f'<div class="gallery">{cards}</div>'
-    ) + recent_issues(recent))
+    ) + recent_issues(recent), show_issue_nav=selected is not None)
 
 
 def check_pages(destination, entries, years):
@@ -193,9 +194,10 @@ def check_pages(destination, entries, years):
         header = html.partition('<header class="site-header">')[2].partition("</header>")[0]
         if header.count("<a href=") != 6:
             raise ValueError(f"{name} missing portfolio navigation")
-        for link in ("index.html", "archive.html"):
-            if f'href="{root}{link}"' not in html.split("</header>")[-1]:
-                raise ValueError(f"{name} missing navigation to {link}")
+        nav = html.partition('<nav class="archive-nav"')[2].partition("</nav>")[0]
+        expected_links = [] if name == "archive.html" else [root + "index.html", root + "archive.html"]
+        if re.findall(r'href="([^"]+)"', nav) != expected_links:
+            raise ValueError(f"{name} has incorrect issue navigation")
         if 'href="#top"' not in html or html.count("<h2>Recent issues</h2>") != 1:
             raise ValueError(f"{name} missing footer or recent issues")
         current = issues.get(name)
