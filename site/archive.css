@@ -4,6 +4,7 @@
   --tan: #d1bda5;
   --rule: #ffffff32;
   --rail: clamp(11rem, 12vw, 13rem);
+  --content-limit: 68rem;
   color: #f7f6f3;
   background-color: #393f48;
   background-image:
@@ -32,7 +33,7 @@ a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .brand img { width: 100%; margin-top: .9rem; background: white; }
 .site-header nav { display: grid; margin-top: clamp(2rem, 9vh, 6rem); }
 nav a, footer a, .links a { display: inline-block; padding: .68rem 0; }
-main { margin: 0 auto; width: min(90%, 68rem); padding: 2rem 0; overflow-wrap: anywhere; }
+main { margin: 0 auto; width: min(90%, var(--content-limit)); padding: 2rem 0; overflow-wrap: anywhere; }
 .masthead, h1, h2, .label, time { color: var(--tan); font-weight: 400; line-height: 1.17; }
 .masthead { font-size: clamp(1.65rem, 2.65vw, 2.85rem); text-align: center; margin-bottom: 1.25rem; }
 .archive-nav { display: flex; justify-content: center; gap: 2rem; margin-bottom: .25rem; }
@@ -62,7 +63,7 @@ footer { text-align: center; }
 }
 .mobile-name, .menu-toggle { display: none; }
 @media (max-width: 49rem) {
-  body { display: block; }
+  body { display: block; --rail: 0px; }
   .site-header { position: static; max-height: none; padding: 1rem 0 0; }
   .wordmark { display: none; }
   .mobile-name { display: block; font: 400 min(4.8vw, 1.6rem)/1.25 'Roboto Slab', Georgia, serif; }
@@ -190,7 +191,10 @@ body:has(#contact[open]) { overflow: hidden; }
 
 .scroll-top:not([hidden]) {
   position: fixed;
-  right: 1rem;
+  /* Center in half the unused space beside main, keeping the button on screen. */
+  --available: calc(100% - var(--rail));
+  --gallery-width: min(var(--available) * .9, var(--content-limit));
+  right: max(4px, calc((var(--available) - var(--gallery-width)) / 4 - 28px));
   top: 50%;
   transform: translateY(-50%);
   z-index: 1;
