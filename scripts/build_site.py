@@ -177,7 +177,7 @@ def gallery(title, issues, years, recent, selected=None):
         f'<h1>{escape(title)}</h1>'
         f'<nav class="years" aria-label="Browse by year">{"".join(links)}</nav>'
         f'<div class="gallery">{cards}</div>'
-    ) + recent_issues(recent), show_issue_nav=selected is not None)
+    ) + recent_issues(recent), show_issue_nav=False)
 
 
 def check_pages(destination, entries, years):
@@ -195,7 +195,7 @@ def check_pages(destination, entries, years):
         if header.count("<a href=") != 6:
             raise ValueError(f"{name} missing portfolio navigation")
         nav = html.partition('<nav class="archive-nav"')[2].partition("</nav>")[0]
-        expected_links = [] if name == "archive.html" else [root + "index.html", root + "archive.html"]
+        expected_links = [] if name in galleries else [root + "index.html", root + "archive.html"]
         if re.findall(r'href="([^"]+)"', nav) != expected_links:
             raise ValueError(f"{name} has incorrect issue navigation")
         if 'href="#top"' not in html or html.count("<h2>Recent issues</h2>") != 1:
