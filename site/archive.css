@@ -52,7 +52,16 @@ figcaption { max-width: 48rem; margin: 1.3rem auto 0; }
 .section-title { margin-bottom: 1.4rem; }
 .years { justify-content: center; margin-bottom: 2rem; }
 .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 1.5rem; }
-.thumbnail { aspect-ratio: 4 / 3; background: #191c21; }
+.thumbnail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  background: #000;
+}
+.thumbnail img:only-child { padding: 6px; box-sizing: border-box; }
 .thumbnail img { width: 100%; height: 100%; object-fit: contain; }
 .issue-card h2 { font-size: 1.5rem; margin: .55em 0 .25em; }
 .issue-card a { display: block; }

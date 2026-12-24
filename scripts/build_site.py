@@ -121,10 +121,11 @@ def date_markup(date):
 
 def issue_card(issue, date, loading, root=""):
     subject = escape(issue["subject"])
-    photo = next((p for p in issue["photos"] if safe_url(p["url"])), None)
+    photos = [p for p in issue["photos"] if safe_url(p["url"])]
+    thumbnails = "".join(photo_markup(p, loading) for p in photos[:2] or [None])
     return f"""<article class="issue-card">
 <a href="{root}issues/{issue["id"]}.html">
-  <div class="thumbnail">{photo_markup(photo, loading)}</div>
+  <div class="thumbnail">{thumbnails}</div>
   <h2>{subject}</h2>
   {date_markup(date)}
 </a>
