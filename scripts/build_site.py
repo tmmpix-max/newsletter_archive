@@ -259,7 +259,7 @@ def main():
     )
     for year, year_entries in years.items():
         (destination / f"{year}.html").write_text(
-            gallery(f"Newsletter Archive · {year}", year_entries, years, entries, year),
+            gallery(f"Archived Issues · {year}", year_entries, years, entries, year),
             encoding="utf-8",
         )
     for name, data in ASSETS.items():
