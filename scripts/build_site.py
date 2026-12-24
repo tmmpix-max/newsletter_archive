@@ -136,14 +136,12 @@ def issue_page(issue, date, root="../", recent=()):
             f'<figure>{photo_markup(photo, "eager" if index == 0 else "lazy")}'
             f"<figcaption>{caption}</figcaption></figure>"
         )
-    original = safe_url(issue["url"])
-    original_link = f'<p><a href="{original}">Read the original newsletter</a></p>' if original else ""
     lead = figures.pop(0) if figures else ""
     body = (
         f'<article class="letter"><div class="opening"><div class="intro">'
         f'<div class="label">Newsletter &nbsp; / &nbsp; {date_markup(date)}</div>'
         f'<h1>{subject}</h1>{intro}</div>{lead}</div>'
-        f'{"".join(figures)}<div class="links">{original_link}'
+        f'{"".join(figures)}<div class="links">'
         f'<a href="{root}{date.year}.html">Browse {date.year} issues →</a></div></article>'
     )
     body += recent_issues(recent, root, issue["id"])
