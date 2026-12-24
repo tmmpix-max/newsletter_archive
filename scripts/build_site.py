@@ -70,11 +70,12 @@ def page(title, content, root=""):
   </nav>
 </header>
 <script src="{root}menu.js?v={VERSIONS['menu.js']}"></script>
-<main><div class="masthead">Thomas Mueller – Portrait and Fine Art Photography</div>
+<main>
 <nav class="archive-nav" aria-label="Newsletter issues">
   <a href="{root}index.html">Latest issue</a>
   <a href="{root}archive.html">Past issues</a>
 </nav>
+<div class="masthead">Thomas Mueller – Portrait and Fine Art Photography</div>
 {content}<footer><a href="#top">Back to top ↑</a></footer></main>
 <dialog id="contact" aria-labelledby="contact-title">
   <h2 id="contact-title">Contact Thomas Mueller</h2>
