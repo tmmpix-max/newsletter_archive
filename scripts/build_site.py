@@ -19,6 +19,8 @@ LOGO = "images/LogoEyeForWebsite.jpg"
 PORTRAIT = "images/TomMuellerRaleighMag-Edit.jpg"
 ASSETS = {name: (SITE / name).read_bytes() for name in ("archive.css", "contact.js", "search.js", "menu.js", LOGO, PORTRAIT)}
 VERSIONS = {name: sha256(data).hexdigest()[:16] for name, data in ASSETS.items()}
+# The stylesheet loads this texture directly, outside the HTML asset links.
+ASSETS["images/grain.svg"] = (SITE / "images/grain.svg").read_bytes()
 
 
 IMAGE_SOURCES = " ".join("https://" + host for host in IMAGE_HOSTS)

@@ -6,10 +6,13 @@
   --rail: clamp(11rem, 12vw, 13rem);
   --content-limit: 68rem;
   color: #f7f6f3;
-  background-color: #393f48;
+  background-color: #31373f;
   background-image:
-    repeating-linear-gradient(120deg, #1116 0, transparent 1px 4px),
-    repeating-linear-gradient(60deg, #fff1 0, transparent 1px 5px);
+    url("images/grain.svg"),
+    linear-gradient(135deg, #bec7d30a 0%, transparent 25%, #10162224 50%, transparent 75%, #bec7d30a),
+    linear-gradient(55deg, #13182226, transparent 25%, #c4b49c09 50%, transparent 75%, #13182226),
+    linear-gradient(90deg, #171c251a, transparent 50%, #171c251a);
+  background-size: 180px 180px, 7px 7px, 5px 6px, 3px 100%;
   font: 100%/1.55 'Zilla Slab', Georgia, serif;
 }
 * { box-sizing: border-box; }
