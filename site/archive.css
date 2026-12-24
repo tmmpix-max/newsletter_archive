@@ -191,17 +191,18 @@ body:has(#contact[open]) { overflow: hidden; }
 .scroll-top:not([hidden]) {
   position: fixed;
   right: 1rem;
-  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   border: 1px solid var(--tan);
   border-radius: 50%;
   background: #343940;
   color: var(--tan);
-  font: 26px/1 sans-serif;
+  font: 32px/1 sans-serif;
   text-decoration: none;
   box-shadow: 0 2px 8px #0006;
 }
