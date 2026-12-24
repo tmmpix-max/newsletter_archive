@@ -187,3 +187,25 @@ body:has(#contact[open]) { overflow: hidden; }
   .archive-bar > a { font-size: 1rem; }
   #issue-search input { padding-inline: .35rem; }
 }
+
+.scroll-top:not([hidden]) {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--tan);
+  border-radius: 50%;
+  background: #343940;
+  color: var(--tan);
+  font: 26px/1 sans-serif;
+  text-decoration: none;
+  box-shadow: 0 2px 8px #0006;
+}
+.scroll-top:hover, .scroll-top:focus-visible {
+  color: white;
+  border-color: white;
+}

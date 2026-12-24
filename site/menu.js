@@ -13,3 +13,11 @@
   });
   toggle.hidden = false;
 })();
+
+document.addEventListener('DOMContentLoaded', () => {
+  const link = document.querySelector('.scroll-top');
+  if (!link) return;
+  const update = () => { link.hidden = window.scrollY < 400; };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+});

@@ -176,6 +176,7 @@ def gallery(title, issues, years, recent, selected=None):
     return page(title, (
         f'<h1>{escape(title)}</h1>'
         f'<nav class="years" aria-label="Browse by year">{"".join(links)}</nav>'
+        '<a class="scroll-top" href="#top" aria-label="Back to top" title="Back to top" hidden>↑</a>'
         f'<div class="gallery">{cards}</div>'
     ) + recent_issues(recent), show_issue_nav=False)
 
