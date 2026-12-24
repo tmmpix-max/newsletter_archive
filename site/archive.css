@@ -60,13 +60,31 @@ footer { text-align: center; }
 @media (max-width: 62rem) {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.mobile-name, .menu-toggle { display: none; }
 @media (max-width: 49rem) {
   body { display: block; }
   .site-header { position: static; max-height: none; padding: 1rem 0 0; }
-  .brand { display: flex; align-items: center; justify-content: center; gap: 1rem; }
-  .wordmark { width: min(54vw, 10rem); }
-  .brand img { width: 4.7rem; margin: 0; order: -1; }
-  .site-header nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 1rem; margin-top: .7rem; font-size: .92rem; border-bottom: 1px solid var(--rule); }
+  .wordmark { display: none; }
+  .mobile-name { display: block; font: 400 min(4.8vw, 1.6rem)/1.25 'Roboto Slab', Georgia, serif; }
+  .brand img { width: min(50vw, 13rem); margin: .75rem auto 0; }
+  .menu-toggle:not([hidden]) {
+    display: block;
+    width: 94%;
+    min-height: 44px;
+    margin: 1.7rem auto 0;
+    border: 0;
+    background: #3d4249;
+    color: var(--tan);
+    font: inherit;
+    font-size: .9rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .menu-toggle:focus-visible { outline: 2px solid white; }
+  .menu-toggle:not([hidden])[aria-expanded="false"] + nav { display: none; }
+  .site-header nav { margin: .55rem auto 0; width: 94%; font-size: 1.1rem; }
+  .site-header nav a { min-height: 44px; padding: .55rem 0; }
   main { padding-top: 1.25rem; }
   .masthead { font-size: 1.35rem; margin-bottom: 1.5rem; text-wrap: balance; }
   .intro p, figcaption { font-size: 1.06rem; }

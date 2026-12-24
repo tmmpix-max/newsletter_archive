@@ -17,7 +17,7 @@ from validation import IMAGE_HOSTS, validate_issue
 SITE = Path(__file__).resolve().parents[1] / "site"
 LOGO = "images/LogoEyeForWebsite.jpg"
 PORTRAIT = "images/TomMuellerRaleighMag-Edit.jpg"
-ASSETS = {name: (SITE / name).read_bytes() for name in ("archive.css", "contact.js", "search.js", LOGO, PORTRAIT)}
+ASSETS = {name: (SITE / name).read_bytes() for name in ("archive.css", "contact.js", "search.js", "menu.js", LOGO, PORTRAIT)}
 VERSIONS = {name: sha256(data).hexdigest()[:16] for name, data in ASSETS.items()}
 
 
@@ -49,6 +49,7 @@ def page(title, content, root=""):
 <script defer src="{root}search.js?v={VERSIONS['search.js']}"></script>
 <header class="site-header">
   <a class="brand" href="https://www.tommuellerphoto.com/">
+    <span class="mobile-name">Thomas Mueller Photography</span>
     <svg class="wordmark" viewBox="0 0 390 178" role="img" aria-label="Thomas Mueller Photography">
       <g fill="currentColor" text-anchor="middle">
         <text x="195" y="48" textLength="214" lengthAdjust="spacingAndGlyphs">THOMAS</text>
@@ -58,7 +59,8 @@ def page(title, content, root=""):
     </svg>
     <img alt="" src="{root}{LOGO}?v={VERSIONS[LOGO]}">
   </a>
-  <nav aria-label="Main">
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-links" hidden>Menu</button>
+  <nav aria-label="Main" id="site-links">
     <a href="https://www.tommuellerphoto.com/">Home</a>
     <a href="https://www.tommuellerphoto.com/Portfolios">Portfolios</a>
     <a href="{root}index.html">Newsletter Archive</a>
@@ -67,6 +69,7 @@ def page(title, content, root=""):
     <a href="https://www.tommuellerphoto.com/AboutMe/About-Me">About Me</a>
   </nav>
 </header>
+<script src="{root}menu.js?v={VERSIONS['menu.js']}"></script>
 <main><div class="masthead">Thomas Mueller – Portrait and Fine Art Photography</div>
 <nav class="archive-nav" aria-label="Newsletter issues">
   <a href="{root}index.html">Latest issue</a>
