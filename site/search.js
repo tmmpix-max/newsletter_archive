@@ -28,7 +28,7 @@
       };
       script.onerror = () => {
         loading = false;
-        status.textContent = 'Search unavailable. Try again or browse Past Issues.';
+        status.textContent = 'Search unavailable. Try again or browse Archived Issues.';
       };
       document.head.append(script);
       return;

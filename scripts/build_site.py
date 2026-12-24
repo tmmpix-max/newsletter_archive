@@ -27,7 +27,7 @@ IMAGE_SOURCES = " ".join("https://" + host for host in IMAGE_HOSTS)
 def page(title, content, root="", *, show_issue_nav=True):
     issue_nav = f"""<nav class="archive-nav" aria-label="Newsletter issues">
   <a href="{root}index.html">Latest issue</a>
-  <a href="{root}archive.html">Past issues</a>
+  <a href="{root}archive.html">Archived Issues</a>
 </nav>""" if show_issue_nav else ""
     return f"""<!doctype html>
 <html lang="en">
@@ -254,7 +254,7 @@ def main():
         issue_page(*entries[0], root="", recent=entries), encoding="utf-8"
     )
     (destination / "archive.html").write_text(
-        gallery("Past issues", entries, years, entries), encoding="utf-8"
+        gallery("Archived Issues", entries, years, entries), encoding="utf-8"
     )
     for year, year_entries in years.items():
         (destination / f"{year}.html").write_text(
