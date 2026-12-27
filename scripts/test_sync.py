@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 import sync
+from validation import ACCOUNT
 
 
 class ImportTest(unittest.TestCase):
@@ -52,3 +53,37 @@ class ImportTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     sync.main()
             self.assertEqual(path.read_text(), "[]")
+
+
+class NewsletterTest(unittest.TestCase):
+    def test_classic_header_and_shared_caption(self):
+        base = f"https://mcusercontent.com/{ACCOUNT}/images/"
+        html = f"""<table><tr>
+        <td id="templateHeader" style="background:#333 url(&quot;{base}upper.jpg&quot;)"></td>
+        <td class="mcnTextContent">THIS WEEK'S IMAGES</td>
+        <td><img width="524" src="{base}lower.jpg"></td>
+        <td class="mcnTextContent">Harbor (above) Temple (below)</td>
+        </tr></table>"""
+        self.assertEqual(self.parse(html)["photos"], [
+            dict(url=base+"upper.jpg", description=["Harbor (above) Temple (below)"]),
+            dict(url=base+"lower.jpg", description=[]),
+        ])
+        single = html.replace("IMAGES", "IMAGE").replace("Harbor (above) Temple (below)", "Temple")
+        self.assertEqual(len(self.parse(single)["photos"]), 1)
+        with self.assertRaises(ValueError):
+            self.parse(html.replace(base+"upper.jpg", "https://example.org/banner.jpg"))
+
+    def test_text_between_inline_photos(self):
+        base = f"https://mcusercontent.com/{ACCOUNT}/images/"
+        issue = self.parse(f"""
+        <div class="mceText"><h1>Now Available Archive</h1><h1>of prior issues</h1></div>
+        <div class="mceText">Introduction</div>
+        <img width="600" src="{base}first.jpg">
+        <div class="mceText">Shared caption</div>
+        <img width="600" src="{base}second.jpg">""")
+        self.assertEqual(issue["intro"], ["Now Available Archive of prior issues", "Introduction"])
+        self.assertEqual([p["description"] for p in issue["photos"]], [["Shared caption"], []])
+
+    def parse(self, html):
+        return sync.extract(dict(id="test", settings=dict(subject_line="Test"),
+                            send_time="2021-06-27", long_archive_url=""), html)

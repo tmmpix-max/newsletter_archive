@@ -27,6 +27,28 @@ def get(path):
         return json.load(response)
 
 
+def restore_header_photo(soup, photos):
+    # Classic Mailchimp templates sometimes put the upper photograph in CSS.
+    # A header alone is insufficient evidence (it could be branding).
+    header = soup.select_one("#templateHeader")
+    if header is None or len(photos) != 1:
+        return
+    caption = " ".join(photos[0]["description"]).lower()
+    plural = any(node.get_text(strip=True) == "THIS WEEK'S IMAGES"
+                 for node in soup.select(".mcnTextContent"))
+    if not plural and not ("below" in caption and
+                           re.search(r"above|on top|at the top", caption)):
+        return
+    match = re.search(r"""background(?:-image)?\s*:[^;]*?url\(\s*["']?([^"')\s]+)""",
+                      header.get("style", ""), re.I)
+    if not match or match[1] == photos[0]["url"]:
+        return
+    if not allowed_url(match[1], photo=True):
+        raise ValueError("Unexpected newsletter header image source")
+    photos.insert(0, dict(url=match[1], description=photos[0]["description"]))
+    photos[1]["description"] = []
+
+
 def extract(campaign, html):
     soup = BeautifulSoup(html, "html.parser")
     intro, photos = [], []
@@ -40,6 +62,10 @@ def extract(campaign, html):
                 raise ValueError("Unexpected newsletter image source")
             paragraphs = []
             photos.append(dict(url=src, description=paragraphs))
+            continue
+        headings = node.select("h1")
+        if headings and headings[0].get_text(strip=True) == "Now Available Archive":
+            intro.append(" ".join(node.get_text(" ", strip=True).split()))
             continue
         if node.get_text(strip=True).lower().startswith("copyright"):
             continue
@@ -60,6 +86,7 @@ def extract(campaign, html):
                         "an Art Update Newsletter", "THIS WEEK'S IMAGE", "THIS WEEK'S IMAGES"}:
                 continue
             paragraphs.append(line)
+    restore_header_photo(soup, photos)
     return dict(id=campaign["id"], subject=campaign["settings"]["subject_line"],
                 send_time=campaign["send_time"], url=campaign["long_archive_url"],
                 intro=intro, photos=photos)

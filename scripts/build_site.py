@@ -134,7 +134,11 @@ def issue_card(issue, date, loading, root=""):
 
 
 def issue_page(issue, date, root="../", recent=()):
-    intro = "".join(f"<p>{escape(line)}</p>" for line in issue["intro"])
+    intro = "".join(
+        f'<p><a href="{root}archive.html">{escape(line)}</a></p>'
+        if line.startswith("Now Available Archive ") else f"<p>{escape(line)}</p>"
+        for line in issue["intro"]
+    )
     subject = escape(issue["subject"])
     figures = []
     for index, photo in enumerate(issue["photos"]):
