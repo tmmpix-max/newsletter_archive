@@ -139,7 +139,7 @@ def adjacent_issues(entries, index, root):
                                (index - 1, "next", "Next issue →")):
         if 0 <= target < len(entries):
             issue_id = entries[target][0]["id"]
-            links.append(f'<a rel="{rel}" href="{root}issues/{issue_id}.html">{label}</a>')
+            links.append(f'<a rel="{rel}" href="{root}issues/{issue_id}.html#top">{label}</a>')
     if not links:
         return ""
     return '<nav class="neighbors" aria-label="Adjacent issues">' + "".join(links) + "</nav>"
@@ -226,9 +226,9 @@ def check_pages(destination, entries, years):
             index = positions[current["id"]]
             expected_neighbors = []
             if index + 1 < len(order):
-                expected_neighbors.append(("prev", f"{root}issues/{order[index + 1]}.html"))
+                expected_neighbors.append(("prev", f"{root}issues/{order[index + 1]}.html#top"))
             if index > 0:
-                expected_neighbors.append(("next", f"{root}issues/{order[index - 1]}.html"))
+                expected_neighbors.append(("next", f"{root}issues/{order[index - 1]}.html#top"))
             if re.findall(r'<a rel="(prev|next)" href="([^"]+)"', html) != expected_neighbors:
                 raise ValueError(f"{name} has incorrect adjacent issue links")
             for text in [current["subject"], *current["intro"]]:
