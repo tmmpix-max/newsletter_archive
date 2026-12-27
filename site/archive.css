@@ -43,7 +43,7 @@ a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .wordmark text { font: 400 50px 'Roboto Slab', Georgia, serif; }
 .brand img { width: 100%; margin-top: .9rem; background: white; }
 .site-header nav { display: grid; margin-top: clamp(2rem, 9vh, 6rem); }
-nav a, footer a, .links a { display: inline-block; padding: .68rem 0; }
+nav a, footer a { display: inline-block; padding: .68rem 0; }
 main { margin: 0 auto; width: min(90%, var(--content-limit)); padding: 2rem 0; overflow-wrap: anywhere; }
 .masthead, h1, h2, .label, time { color: var(--tan); font-weight: 400; line-height: 1.17; }
 .masthead { font-size: clamp(1.65rem, 2.65vw, 2.85rem); text-align: center; margin-bottom: 1.25rem; }
@@ -57,9 +57,13 @@ figure { margin: 0 0 3rem; }
 img { display: block; max-width: 100%; height: auto; margin: auto; }
 figure img { width: 100%; max-height: 85vh; object-fit: contain; }
 figcaption { max-width: 48rem; margin: 1.3rem auto 0; }
-.links, .section-title, .years { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; }
-.links, section, footer { border-top: 1px solid var(--rule); margin-top: 2rem; padding: 1.4rem 0; }
-.links p { margin: 0; }
+.section-title, .years { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.neighbors, section, footer { border-top: 1px solid var(--rule); margin-top: 2rem; padding: 1.4rem 0; }
+.neighbors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.neighbors a { display: flex; flex-direction: column; align-items: start; gap: .45rem; }
+.neighbors [rel="next"] { grid-column: 2; align-items: end; text-align: right; }
+.neighbors img { width: min(100%, 12rem); aspect-ratio: 4 / 3; object-fit: contain; background: #191c21; margin: 0; }
+.neighbors time { color: #eee; }
 .section-title { margin-bottom: 1.4rem; }
 .years { justify-content: center; margin-bottom: 2rem; }
 .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 1.5rem; }

@@ -133,7 +133,24 @@ def issue_card(issue, date, loading, root=""):
 </article>"""
 
 
-def issue_page(issue, date, root="../", recent=()):
+def adjacent_issues(entries, index, root):
+    links = []
+    for target, rel, label in ((index + 1, "prev", "← Previous issue"),
+                               (index - 1, "next", "Next issue →")):
+        if 0 <= target < len(entries):
+            item, date = entries[target]
+            links.append(
+                f'<a rel="{rel}" href="{root}issues/{item["id"]}.html">'
+                f'<span>{label}</span>{photo_markup(item["photos"][0], "lazy")}'
+                f'<span>{escape(item["subject"])}</span>{date_markup(date)}</a>'
+            )
+    if not links:
+        return ""
+    return '<nav class="neighbors" aria-label="Adjacent issues">' + "".join(links) + "</nav>"
+
+
+def issue_page(entries, index, root="../"):
+    issue, date = entries[index]
     intro = "".join(
         f'<p><a href="{root}archive.html">{escape(line)}</a></p>'
         if line.startswith("Now Available Archive ") else f"<p>{escape(line)}</p>"
@@ -141,10 +158,10 @@ def issue_page(issue, date, root="../", recent=()):
     )
     subject = escape(issue["subject"])
     figures = []
-    for index, photo in enumerate(issue["photos"]):
+    for photo_index, photo in enumerate(issue["photos"]):
         caption = "".join(f"<p>{escape(text)}</p>" for text in photo["description"])
         figures.append(
-            f'<figure>{photo_markup(photo, "eager" if index == 0 else "lazy")}'
+            f'<figure>{photo_markup(photo, "eager" if photo_index == 0 else "lazy")}'
             f"<figcaption>{caption}</figcaption></figure>"
         )
     lead = figures.pop(0) if figures else ""
@@ -152,10 +169,9 @@ def issue_page(issue, date, root="../", recent=()):
         f'<article class="letter"><div class="opening"><div class="intro">'
         f'<div class="label">Newsletter &nbsp; / &nbsp; {date_markup(date)}</div>'
         f'<h1>{subject}</h1>{intro}</div>{lead}</div>'
-        f'{"".join(figures)}<div class="links">'
-        f'<a href="{root}{date.year}.html">Browse {date.year} issues →</a></div></article>'
+        f'{"".join(figures)}{adjacent_issues(entries, index, root)}</article>'
     )
-    body += recent_issues(recent, root, issue["id"])
+    body += recent_issues(entries, root, issue["id"])
     return page(issue["subject"], body, root=root)
 
 
@@ -191,6 +207,8 @@ def check_pages(destination, entries, years):
     """Stop both the weekly import and Pages deployment on a broken layout."""
     issues = {f"issues/{item['id']}.html": item for item, _ in entries}
     issues["index.html"] = entries[0][0]
+    order = [item["id"] for item, _ in entries]
+    positions = {key: index for index, key in enumerate(order)}
     galleries = ["archive.html", *(f"{year}.html" for year in years)]
     for name in [*issues, *galleries]:
         html = (destination / name).read_text(encoding="utf-8")
@@ -209,6 +227,14 @@ def check_pages(destination, entries, years):
             raise ValueError(f"{name} missing footer or recent issues")
         current = issues.get(name)
         if current:
+            index = positions[current["id"]]
+            expected_neighbors = []
+            if index + 1 < len(order):
+                expected_neighbors.append(("prev", f"{root}issues/{order[index + 1]}.html"))
+            if index > 0:
+                expected_neighbors.append(("next", f"{root}issues/{order[index - 1]}.html"))
+            if re.findall(r'<a rel="(prev|next)" href="([^"]+)"', html) != expected_neighbors:
+                raise ValueError(f"{name} has incorrect adjacent issue links")
             for text in [current["subject"], *current["intro"]]:
                 if escape(text) not in html.split("</article>")[0]:
                     raise ValueError(f"{name} missing issue text")
@@ -252,13 +278,13 @@ def main():
     destination = args.destination
     (destination / "issues").mkdir(parents=True, exist_ok=True)
     years = defaultdict(list)
-    for issue, date in entries:
+    for index, (issue, date) in enumerate(entries):
         years[date.year].append((issue, date))
         (destination / "issues" / f'{issue["id"]}.html').write_text(
-            issue_page(issue, date, recent=entries), encoding="utf-8"
+            issue_page(entries, index), encoding="utf-8"
         )
     (destination / "index.html").write_text(
-        issue_page(*entries[0], root="", recent=entries), encoding="utf-8"
+        issue_page(entries, 0, root=""), encoding="utf-8"
     )
     (destination / "archive.html").write_text(
         gallery("Archived Issues", entries, years, entries), encoding="utf-8"
