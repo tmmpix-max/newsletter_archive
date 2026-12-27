@@ -138,12 +138,8 @@ def adjacent_issues(entries, index, root):
     for target, rel, label in ((index + 1, "prev", "← Previous issue"),
                                (index - 1, "next", "Next issue →")):
         if 0 <= target < len(entries):
-            item, date = entries[target]
-            links.append(
-                f'<a rel="{rel}" href="{root}issues/{item["id"]}.html">'
-                f'<span>{label}</span>{photo_markup(item["photos"][0], "lazy")}'
-                f'<span>{escape(item["subject"])}</span>{date_markup(date)}</a>'
-            )
+            issue_id = entries[target][0]["id"]
+            links.append(f'<a rel="{rel}" href="{root}issues/{issue_id}.html">{label}</a>')
     if not links:
         return ""
     return '<nav class="neighbors" aria-label="Adjacent issues">' + "".join(links) + "</nav>"

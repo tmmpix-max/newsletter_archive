@@ -60,10 +60,7 @@ figcaption { max-width: 48rem; margin: 1.3rem auto 0; }
 .section-title, .years { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; }
 .neighbors, section, footer { border-top: 1px solid var(--rule); margin-top: 2rem; padding: 1.4rem 0; }
 .neighbors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.neighbors a { display: flex; flex-direction: column; align-items: start; gap: .45rem; }
-.neighbors [rel="next"] { grid-column: 2; align-items: end; text-align: right; }
-.neighbors img { width: min(100%, 12rem); aspect-ratio: 4 / 3; object-fit: contain; background: #191c21; margin: 0; }
-.neighbors time { color: #eee; }
+.neighbors [rel="next"] { grid-column: 2; justify-self: end; }
 .section-title { margin-bottom: 1.4rem; }
 .years { justify-content: center; margin-bottom: 2rem; }
 .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 1.5rem; }
